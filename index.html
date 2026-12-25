@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta name="app-version" content="1798124000000">
+    <meta name="app-version" content="1798125000000">
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -102,6 +102,7 @@ el.innerHTML=`<style>
 </style><div data-g class="cj"><canvas></canvas>
 <button data-m aria-label="Menu" class="top glass" style="left:12px;width:46px;font-size:20px">☰</button>
 <div data-s class="top glass" style="right:12px;padding:0 18px"></div>
+<div data-mi class="top glass" style="top:calc(env(safe-area-inset-top,0px) + 66px);right:12px;height:30px;padding:0 12px;font-size:13px"></div>
 <div data-h class="hint glass">👆 Slide to catch carrots</div>
 <div data-p class="veil" hidden><div class="sheet" role="dialog" aria-label="Menu">
 <div style="width:38px;height:5px;border-radius:3px;background:#3c3c434d;margin:2px auto 6px"></div>
@@ -115,7 +116,10 @@ el.innerHTML=`<style>
 const q=k=>el.querySelector('[data-'+k+']'),g=q('g'),cv=g.querySelector('canvas'),c=cv.getContext('2d'),panel=q('p');
 const load=(k,d)=>{try{return +(localStorage.getItem('cj.'+k)??d)}catch{return d}},save=(k,v)=>{try{localStorage.setItem('cj.'+k,+v)}catch{}};
 let n=0,best=load('best',0),fast=!!load('fast',0),sound=!!load('sound',0),ac,combo=0,W=0,H=0,x=.5,tx=.5,T=0,last=0,sq=0,blink=0,f=0,until=0,night=0,banner={l:0},parts=[];
-const hud=()=>{q('s').textContent=`🥕 ${n}   🏆 ${best}`};
+const day=new Date().toDateString();let total=load('total',0),daily=0,magnet=0,next=12;
+try{if(localStorage.getItem('cj.day')===day)daily=load('daily',0);localStorage.setItem('cj.day',day)}catch{}
+const HATS=[[300,'👑'],[150,'🎩'],[50,'🎀']];
+const hud=()=>{q('s').textContent=`🥕 ${n}   🏆 ${best}`;const h=HATS.findLast(a=>total<a[0]);q('mi').textContent=(daily<30?`🎯 Today ${daily}/30`:'✅ Daily mission done')+(h?`  ·  ${h[1]} at ${h[0]}`:'')};
 const drop=y=>({x:.1+Math.random()*.8,y,gold:Math.random()<.12,ph:Math.random()*7});
 let items=[drop(-.05),drop(-.55)];
 const stars=Array.from({length:45},(_,i)=>[(i*.618)%1,(i*.377)%.6,1+i%3*.5]);
@@ -156,8 +160,8 @@ for(let i=0;i<2;i++){const X=(T*.025+i*W*.6)%(W+60)-30,Y=H*.55+Math.sin(T/500+i*
 const by=ground-44;
 if(run){const was=x;x+=(tx-x)*Math.min(1,dt*.018);sq=Math.max(0,sq-dt*.004);
 if(Math.abs(x-was)>.006&&Math.random()<.5)parts.push({x:was*W,y:ground+3,vx:(was-x)*3,vy:-.03,l:.6,r:5,col:'#fff9'});
-for(const it of items){it.y+=dt*(fast?.00055:.00033)*(1+Math.min(n,60)/150);const X=it.x*W,Y=it.y*H;
-if(Y>by-52&&Y<by+10&&Math.abs(X-x*W)<48){const v=it.gold?5:1,old=n;n+=v;combo++;sq=1;if(n>best){best=n;save('best',best)}hud();beep(it.gold?880:520+Math.min(combo,12)*30);navigator.vibrate?.(it.gold?30:12);
+magnet=Math.max(0,magnet-dt);for(const it of items){if(magnet&&it.y>.35)it.x+=(x-it.x)*Math.min(1,dt*.006);it.y+=dt*(fast?.00055:.00033)*(1+Math.min(n,60)/150);const X=it.x*W,Y=it.y*H;
+if(Y>by-52&&Y<by+10&&Math.abs(X-x*W)<48){const v=it.gold?5:1,old=n;n+=v;total+=v;save('total',total);if(daily<30&&daily+v>=30)banner={l:1.8,txt:'Mission done! ⭐'};daily+=v;save('daily',daily);if(n>=next){next=n+25;magnet=7000;banner={l:1.6,txt:'Magnet! 🧲'}}combo++;sq=1;if(n>best){best=n;save('best',best)}hud();beep(it.gold?880:520+Math.min(combo,12)*30);navigator.vibrate?.(it.gold?30:12);
 for(let k=0;k<14;k++)parts.push({x:X,y:Y,vx:Math.cos(k*.45)*.18,vy:Math.sin(k*.45)*.18-.08,l:1,r:4,col:it.gold?'#ffd43b':k%2?'#ff8a1f':'#fff'});
 parts.push({x:X,y:Y,ring:it.gold?'#ffd43b':'#fff',vx:0,vy:0,l:1},{x:X,y:Y-24,vx:0,vy:-.07,l:1,txt:'+'+v});
 if((n/10|0)>(old/10|0))banner={l:1.6,txt:(n/40|0)>(old/40|0)?((n%80)>=40?'Good night 🌙':'Good morning ☀️'):`${(n/10|0)*10} carrots! 🎉`};
@@ -166,6 +170,7 @@ else if(it.y>.92){combo=0;Object.assign(it,drop(-.08))}}}
 for(const it of items)carrot(it.x*W,it.y*H,it.gold,Math.sin(T/300+it.ph)*.25);
 const moving=Math.min(1,Math.abs(tx-x)*12),hop=Math.abs(Math.sin(T/(moving>.1?95:320)))*(3+moving*15)*(1-sq);
 O(x*W,ground+5,34-hop*.6,7,'#0003');rabbit(x*W,ground+5-hop,(tx-x)*.6,Math.sin(sq*Math.PI)*.18+Math.sin(T/400)*.012);
+const hat=HATS.find(a=>total>=a[0]);c.textAlign='center';c.font='30px system-ui';if(hat)c.fillText(hat[1],x*W,ground-hop-74);if(magnet)c.fillText('🧲',x*W+44,ground-hop-30);
 parts=parts.filter(p=>p.l>0);for(const p of parts){if(run){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt*.0017}c.globalAlpha=Math.max(0,p.l);
 if(p.txt){c.font='800 26px system-ui';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#7a3b00';c.strokeText(p.txt,p.x,p.y);c.fillStyle='#fff';c.fillText(p.txt,p.x,p.y)}
 else if(p.ring){c.strokeStyle=p.ring;c.lineWidth=4*p.l;c.beginPath();c.arc(p.x,p.y,18+(1-p.l)*55,0,7);c.stroke()}else O(p.x,p.y,p.r,p.r,p.col);c.globalAlpha=1}
@@ -177,7 +182,7 @@ q('m').onclick=open;q('c').onclick=close;panel.onclick=e=>{e.target===panel&&clo
 el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('open');el.querySelectorAll('[data-x]').forEach(o=>{o.classList.toggle('open',o===b&&on);o.setAttribute('aria-expanded',o===b&&on)})});
 const sw=()=>{q('sp').setAttribute('aria-checked',fast);q('so').setAttribute('aria-checked',sound)};
 q('sp').onclick=()=>{fast=!fast;save('fast',fast);sw()};q('so').onclick=()=>{sound=!sound;save('sound',sound);sw();beep(600)};
-q('r').onclick=()=>{n=0;best=0;combo=0;save('best',0);hud()};
+q('r').onclick=()=>{next=12;magnet=0;n=0;best=0;combo=0;save('best',0);hud()};
 const fail=m=>{const i=q('i');q('e').textContent=m;i.classList.remove('bad');void i.offsetWidth;i.classList.add('bad')};
 const go=async()=>{const v=q('i').value;if(!v)return;if(Date.now()<until)return fail('Try again later.');if(await check(v))return done();q('i').value='';fail('Invalid code.');if(++f%5==0)until=Date.now()+3e4};
 q('o').onclick=go;q('i').onkeydown=e=>{e.key==='Enter'&&go()};q('i').oninput=()=>{q('i').classList.remove('bad');q('e').textContent=''};
@@ -232,6 +237,47 @@ this.onpointerdown=e=>{e.target.closest(`button`)&&e.pointerType===`mouse`&&e.pr
 this.onclick=e=>{const b=e.target.closest(`button`);if(!b)return;if(b.dataset.t)return show(+b.dataset.t);const m=b.textContent;this.pick?.(m);try{localStorage.setItem(`safechat.recent`,[m,...recent().split(` `).filter(x=>x&&x!==m)].slice(0,32).join(` `))}catch{}};
 show(recent()?0:1);
 }});
+})();
+(()=>{const s=document.createElement(`style`);s.textContent=`
+body.cj-quiet [role=menu]{opacity:0}
+.cj-big{font-size:48px!important;line-height:1.2!important}
+.cj-heart{position:fixed;z-index:999;font-size:90px;pointer-events:none;translate:-50% -50%;animation:cj-heart .9s cubic-bezier(.2,1.5,.4,1) both}
+.cj-drop{position:fixed;top:-50px;z-index:999;font-size:30px;pointer-events:none;animation:cj-drop 2s ease-in both}
+@keyframes cj-heart{0%{scale:0}35%{scale:1.15}65%{scale:1;opacity:1}100%{scale:1;opacity:0;translate:-50% -130%}}
+@keyframes cj-drop{to{translate:0 110vh;rotate:220deg}}`;document.head.append(s);
+const calm=matchMedia(`(prefers-reduced-motion:reduce)`);
+const add=(cls,text,style,ms)=>{const e=document.createElement(`span`);e.className=cls;e.textContent=text;Object.assign(e.style,style);document.body.append(e);setTimeout(()=>e.remove(),ms)};
+// double tap a message to love it (Instagram)
+let last,when=0;
+document.addEventListener(`click`,e=>{
+  const b=e.target.closest?.(`main .group.relative`);
+  if(!b||e.target.closest(`button,a,img,video,audio,input`))return;
+  if(b!==last||e.timeStamp-when>320){last=b;when=e.timeStamp;return}
+  when=0;add(`cj-heart`,`❤️`,{left:e.clientX+`px`,top:e.clientY+`px`},900);navigator.vibrate?.(20);
+  document.body.classList.add(`cj-quiet`);
+  b.dispatchEvent(new MouseEvent(`contextmenu`,{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}));
+  setTimeout(()=>{const h=document.querySelector(`[aria-label="React ❤️"]`);
+    if(h&&!h.classList.contains(`bg-accent/20`))h.click();else document.querySelector(`[role=menu]`)?.parentElement.click();
+    setTimeout(()=>document.body.classList.remove(`cj-quiet`),150)},60);
+});
+// big emoji messages, and effects for new messages (iMessage, Snapchat)
+const only=/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|\u200d|\ufe0f|\s){1,14}$/u;
+let ready=0;
+new MutationObserver(list=>{
+  for(const m of list)for(const n of m.addedNodes){
+    if(n.nodeType!==1)continue;
+    const found=n.matches(`.group.relative`)?[n]:n.querySelectorAll(`.group.relative`);
+    for(const b of found){
+      const t=[...b.querySelectorAll(`p,span,div`)].find(x=>!x.children.length&&x.textContent.trim()&&!x.closest(`button`));
+      if(!t)continue;const v=t.textContent.trim();
+      if(only.test(v)&&[...v].length<=6)t.classList.add(`cj-big`);
+      if(found.length>1){ready=Date.now()+800;continue}
+      const fx=[`🎉`,`❤️`,`🔥`,`😂`,`🥳`].find(x=>v.includes(x));
+      if(fx&&ready&&Date.now()>ready&&!calm.matches)for(let k=0;k<22;k++)add(`cj-drop`,fx,{left:Math.random()*95+`vw`,animationDelay:Math.random()*.7+`s`},2800);
+    }
+    if(found.length&&!ready)ready=Date.now()+800;
+  }
+}).observe(document.body,{childList:true,subtree:true});
 })();
 function pg({onUnlock:e}){return H.jsx(`div`,{className:`h-full`,ref:el=>{el&&!el.firstChild&&cjGame(el,async v=>await ag(v.trim().toLowerCase(),`cj-reward`)===`yEIUzGaYiFUcRnSwKXaAjHPLxEa2hzExJcEVZ2+jtog=`,e)}})}var mg=`h-13 w-full rounded-2xl border border-line bg-surface px-4 text-[17px] outline-none transition focus:border-accent focus:bg-panel focus:ring-4 focus:ring-accent/15`;function hg({onEnter:e}){let[t,n]=y.useState(``),[r,i]=y.useState(``),[a,o]=y.useState(``),[s,c]=y.useState(!1),[l,u]=y.useState(``);return H.jsx(`main`,{className:`grid h-full place-items-center overflow-y-auto bg-chat p-4`,children:H.jsxs(`form`,{onSubmit:async function(n){n.preventDefault(),c(!0),u(``);try{let n=await ph(t,r,a);await sg(r,a),e(n)}catch(e){u(e.message),c(!1)}},className:`animate-in w-full max-w-sm space-y-3 rounded-[28px] border border-line bg-panel p-7 shadow-[0_20px_60px_-20px_rgba(30,40,90,.18)]`,children:[H.jsxs(`div`,{className:`mb-6 flex flex-col items-center gap-3 text-center`,children:[H.jsx(dg,{className:`size-16`}),H.jsxs(`div`,{children:[H.jsx(`h1`,{className:`text-[28px] font-bold tracking-tight`,children:`Safe Chat`}),H.jsx(`p`,{className:`text-muted`,children:`Just the two of you`})]})]}),H.jsx(`input`,{className:mg+` text-center font-medium tracking-widest uppercase`,placeholder:`SAFE-XXXX`,"aria-label":`Room code`,value:t,onChange:e=>n(e.target.value),required:!0,maxLength:72,autoComplete:`off`,autoCapitalize:`characters`}),H.jsx(`input`,{className:mg,placeholder:`Your name`,"aria-label":`Your name`,value:r,onChange:e=>i(e.target.value),required:!0,maxLength:30,autoComplete:`username`}),H.jsx(`input`,{className:mg,placeholder:`Your personal password`,"aria-label":`Personal password`,type:`password`,value:a,onChange:e=>o(e.target.value),required:!0,minLength:6,maxLength:72,autoComplete:`current-password`}),l&&H.jsx(`p`,{role:`alert`,className:`animate-in text-center text-sm text-red-600`,children:l}),H.jsxs(`button`,{disabled:s,className:`flex h-13 w-full items-center justify-center gap-2 rounded-2xl bg-accent text-[17px] font-semibold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-60`,children:[s?H.jsx(rt,{className:`size-5 animate-spin`}):H.jsx(at,{className:`size-4.5`}),` Enter`]}),H.jsx(`p`,{className:`pt-1 text-center text-xs leading-relaxed text-muted`,children:`On your first visit, choose a password (6 characters min.). You will need it next time.`})]})})}var gg=[`image/jpeg`,`image/png`,`image/webp`],_g={pdf:`application/pdf`,txt:`text/plain`,zip:`application/zip`,docx:`application/vnd.openxmlformats-officedocument.wordprocessingml.document`,xlsx:`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`,pptx:`application/vnd.openxmlformats-officedocument.presentationml.presentation`},vg=Object.keys(_g).map(e=>`.`+e).join(`,`);async function yg(e,t=2048){if(!gg.includes(e.type))throw Error(`Supported formats: JPG, PNG and WebP.`);if(e.size>0xa00000)throw Error(`Image too large (10 MB maximum).`);let n=await createImageBitmap(e).catch(()=>{throw Error(`This file is not a valid image.`)}),r=Math.min(1,t/Math.max(n.width,n.height)),i=document.createElement(`canvas`);return i.width=Math.round(n.width*r),i.height=Math.round(n.height*r),i.getContext(`2d`).drawImage(n,0,0,i.width,i.height),n.close(),new Promise((t,n)=>i.toBlob(e=>e&&e.size<=0xa00000?t(e):n(Error(`Image too large.`)),e.type,.88))}function bg(e){let t=_g[e.name.split(`.`).pop()?.toLowerCase()??``];if(!t)throw Error(`Supported files: PDF, TXT, ZIP, Word, Excel or PowerPoint.`);if(e.size>0xa00000)throw Error(`File too large (10 MB maximum).`);return new Blob([e],{type:t})}var xg=e=>({"image/jpeg":`jpg`,"image/png":`png`,"image/webp":`webp`,"audio/webm":`webm`,"audio/mp4":`m4a`,"audio/ogg":`ogg`})[e.split(`;`)[0]]??`bin`,Sg;function Cg(e=880){try{Sg??=new AudioContext;let t=Sg.createOscillator(),n=Sg.createGain();t.frequency.value=e,n.gain.setValueAtTime(.08,Sg.currentTime),n.gain.exponentialRampToValueAtTime(.001,Sg.currentTime+.25),t.connect(n).connect(Sg.destination),t.start(),t.stop(Sg.currentTime+.25)}catch{}}var wg=(e,t)=>{let n=new Map(e.map(e=>[e.id,e]));for(let e of t)n.set(e.id,e);return[...n.values()].sort((e,t)=>Date.parse(e.created_at)-Date.parse(t.created_at))};(()=>{
 const flame=`<svg viewBox="0 0 32 40" aria-hidden="true"><path class="o" d="M17 1c2 8 13 12 13 24a14 14 0 0 1-28 0c0-6 3-10 6-13 0 4 2 6 4 7C11 11 13 5 17 1Z"/><path class="i" d="M16 21c4 4 7 7 7 11a7 7 0 0 1-14 0c0-4 4-6 7-11Z"/></svg>`;
@@ -303,7 +349,7 @@ customElements.define(`cj-streak`,class extends HTMLElement{
       :mine?`You sent yours. Waiting for your friend.`
       :theirs?`Your friend sent one. Your turn.`
       :`Both of you need to send a message today.`;
-    this.innerHTML=`<button type="button" class="stk-pill ${done?`on`:`off`}" aria-label="Streak: ${count} days">${flame}<span>${count}</span></button>`;
+    this.innerHTML=`<button type="button" class="stk-pill ${done?`on`:`off`}" aria-label="Streak: ${count} days">${flame}<span>${count}</span>${count&&!done&&new Date().getHours()>=18?`⏳`:``}</button>`;
     this.firstChild.onclick=()=>show(count,text);
     if(!done)return;
     // celebrate once per day on this device
