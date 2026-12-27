@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta name="app-version" content="1798450000000">
+    <meta name="app-version" content="1798470000000">
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -96,7 +96,7 @@ el.innerHTML=`<style>
 .cj input.bad{border-color:#ff3b30;animation:cjs .4s}
 .cj .go{width:100%;margin-top:10px;height:52px;border-radius:16px;background:linear-gradient(#2f97ff,#006ee6);color:#fff;font-weight:600}
 .cj .err{min-height:18px;margin-top:8px;text-align:center;color:#ff3b30;font-size:14px}
-[data-pb]{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 68px);width:58px;height:58px;border-radius:18px!important;background:linear-gradient(#ff7ac0,#c2278a)!important;border:2px solid #fff!important;color:#fff!important;font-size:24px!important;line-height:1}
+[data-pb]{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 108px);width:58px;height:58px;border-radius:18px!important;background:linear-gradient(#ff7ac0,#c2278a)!important;border:2px solid #fff!important;color:#fff!important;font-size:24px!important;line-height:1}
 [data-pb] small{display:block;font:800 11px system-ui}[data-pb].dot:after{content:'';position:absolute;right:-4px;top:-4px;width:14px;height:14px;border-radius:50%;background:#ff3b30;border:2px solid #fff}
 .cj .bp{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:linear-gradient(#0b1e4d,#123a7a 55%,#2a1760);color:#fff;touch-action:auto;animation:cju .4s both;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px env(safe-area-inset-bottom,0px)}
 .bp header{display:flex;justify-content:space-between;align-items:center}.bp header b{font-size:24px}.bp header button{width:40px;height:40px;border-radius:50%;background:#ffffff22;font-size:22px}
@@ -468,42 +468,38 @@ main>:last-child{background:transparent!important;border:0!important}
 main div:has(>textarea){background:color-mix(in srgb,var(--color-panel) 55%,transparent)!important;border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;border-radius:28px!important}
 main textarea{background:transparent!important}
 main .bg-bubble-in{background:color-mix(in srgb,var(--color-panel) 58%,transparent)!important;border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;box-shadow:0 8px 22px #1b125014!important}
-main .bg-bubble-out{background:linear-gradient(145deg,#4aa8ffe8,#6a5cffe8 60%,#c05cf0e0)!important;border:1px solid #ffffff55;box-shadow:0 10px 24px #5b4bff40!important;color:#fff}
+main .bg-bubble-out{background:linear-gradient(145deg,color-mix(in srgb,var(--color-bubble-out) 55%,#4aa8ff),var(--color-bubble-out) 60%,color-mix(in srgb,var(--color-bubble-out) 50%,#c05cf0))!important;border:1px solid #ffffff55;box-shadow:0 10px 24px #5b4bff40!important;color:#fff}
 main .tail{display:none}main .group.relative{border-radius:24px!important}main .group.relative[class*="br-none"]{border-bottom-right-radius:8px!important}main .group.relative[class*="bl-none"]{border-bottom-left-radius:8px!important}
 </style>
+<style id="cj-list">
+aside{background:radial-gradient(circle,#ffffff66 1.5px,transparent 2.5px) 0 0/73px 97px,radial-gradient(90% 35% at 0 8%,#ff5fa870,transparent),radial-gradient(90% 40% at 100% 38%,#35c8ff66,transparent),radial-gradient(90% 40% at 0 72%,#8b6bff70,transparent),radial-gradient(90% 30% at 100% 100%,#35e6a855,transparent),var(--color-panel)!important}
+aside label,aside [class*="rounded-2xl"],aside>div:first-child>span{-webkit-backdrop-filter:blur(26px) saturate(1.9);backdrop-filter:blur(26px) saturate(1.9)}
+aside label,aside [class*="rounded-2xl"]{background:color-mix(in srgb,var(--color-panel) 45%,transparent)!important;border:1px solid #ffffff40!important;box-shadow:0 10px 30px #0000002e,inset 0 1px 0 #ffffff40!important;border-radius:26px!important}
+aside>div:first-child>span{background:linear-gradient(145deg,#4aa8ff,#6a5cff 60%,#d05cf0)!important;box-shadow:0 8px 24px #6a5cff80;border-radius:18px}
+aside h1{background:linear-gradient(90deg,#4aa8ff,#a46bff,#ff6fa8);-webkit-background-clip:text;background-clip:text;color:transparent}
+aside button span[class*=from-neutral]{background:linear-gradient(145deg,#ff6fa8,#8b5cff)!important;box-shadow:0 0 0 3px #ffffff40}
+body[data-th=xmas] aside{background:radial-gradient(circle,#fff9 2px,transparent 3px) 0 0/61px 83px,linear-gradient(170deg,#d92b3f66,transparent 50%,#1f9a5c77),var(--color-panel)!important}
+body[data-th=sakura] aside{background:linear-gradient(170deg,#ff7ab066,transparent,#ffa6c955),var(--color-panel)!important}
+body[data-th=ocean] aside{background:linear-gradient(170deg,#25b6ff66,transparent,#25e0b055),var(--color-panel)!important}
+</style>
 <div id="root"></div>
-<style>
-#cjx-b{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:25;width:48px;height:48px;border-radius:50%;border:1px solid #fff8;font-size:22px;background:linear-gradient(145deg,#6a5cffdd,#ff6fa8dd);box-shadow:0 8px 24px #5b4bff55}
-body:has(textarea:focus) #cjx-b,#cjx-b[hidden],#cjx[hidden]{display:none}
-#cjx{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;background:#0006;color:var(--color-ink,#111)}
-#cjx>div{width:100%;max-width:460px;margin:auto auto 0;max-height:80dvh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:30px 30px 0 0;background:color-mix(in srgb,var(--color-panel,#fff) 80%,transparent);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2)}
-#cjx h3{margin:12px 0 8px;font-weight:700}#cjx .g{display:flex;flex-wrap:wrap;gap:8px}#cjx button{min-height:44px;padding:8px 14px;border-radius:14px;background:#7878801f}#cjx button[aria-pressed=true]{background:#6a5cff;color:#fff}
-body[data-th=xmas] main{background:radial-gradient(circle,#fff 2px,transparent 3px) 0 0/61px 83px,linear-gradient(170deg,#ffc9cf,#fff4e0 45%,#bfe8cf)!important}
-body[data-th=sakura] main{background:linear-gradient(170deg,#ffd6e8,#fff5fa,#ffcfdc)!important}
-body[data-th=ocean] main{background:linear-gradient(170deg,#bfe9ff,#eefcff,#b7f0e0)!important}
-body[data-th=night]{--color-panel:#141430;--color-ink:#f4f4ff;--color-surface:#262648;--color-muted:#aeb0d4;--color-line:#ffffff26}
-body[data-th=night] main{color:#f4f4ff;background:radial-gradient(circle,#fff9 1px,transparent 2px) 0 0/47px 61px,linear-gradient(170deg,#0b0b2a,#2a1a55,#0d2b45)!important}
-body.cjx-blur main .group.relative:not(.cjx-show){filter:blur(8px)}
-body.cjx-big main .group.relative{font-size:20px}
-.cjx-flake{position:fixed;top:-20px;z-index:20;pointer-events:none;color:#8fd0ff;animation:cjxf 7s linear forwards}@keyframes cjxf{to{translate:30px 105dvh;rotate:360deg}}
+
+
+  <style id="cj-anim">
+.cj-ripple{position:fixed;z-index:2147483000;pointer-events:none;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:radial-gradient(circle,#ffffffcc,#8b7bff66 55%,transparent 72%)}
 </style>
 <script>
-(()=>{const get=()=>{try{return JSON.parse(localStorage.getItem('cjx'))||{}}catch{return{}}};const o=get();
-const save=()=>{try{localStorage.setItem('cjx',JSON.stringify(o))}catch{}};
-const apply=()=>{document.body.dataset.th=o.th||'';document.body.classList.toggle('cjx-blur',!!o.blur);document.body.classList.toggle('cjx-big',!!o.big)};
-const b=document.createElement('button'),p=document.createElement('div');b.id='cjx-b';b.textContent='✨';b.setAttribute('aria-label','Chat extras');p.id='cjx';p.hidden=b.hidden=true;document.body.append(b,p);
-const QUICK=['❤️','😂','I miss you 🥺','Good morning ☀️','Good night 🌙','On my way 🚶','Call me? 📞','Merry Christmas 🎄'];
-const btn=(k,t,on)=>`<button type="button" data-x="${k}" aria-pressed="${!!on}">${t}</button>`;
-const draw=()=>p.innerHTML=`<div><h3>Theme</h3><div class="g">${[['','Aurora'],['xmas','Christmas 🎄'],['night','Night 🌙'],['sakura','Sakura 🌸'],['ocean','Ocean 🌊']].map(([k,t])=>btn('th:'+k,t,(o.th||'')===k)).join('')}</div><h3>Quick replies</h3><div class="g">${QUICK.map((t,i)=>btn('q:'+i,t)).join('')}</div><h3>Privacy and comfort</h3><div class="g">${btn('blur','🙈 Blur messages',o.blur)}${btn('big','🔠 Bigger text',o.big)}${btn('snow','❄️ Snow',o.snow)}${btn('hide','🐰 Back to game now')}</div></div>`;
-b.onclick=()=>{draw();p.hidden=false};
-p.onclick=e=>{if(e.target===p){p.hidden=true;return}const k=e.target.closest('[data-x]')?.dataset.x;if(!k)return;const[a,v]=k.split(':');
-if(a==='hide')return location.reload();
-if(a==='q'){const t=document.querySelector('main textarea');if(t){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,t.value+QUICK[v]);t.dispatchEvent(new Event('input',{bubbles:true}))}p.hidden=true;return}
-if(a==='th')o.th=v;else o[a]=!o[a];save();apply();draw()};
-document.addEventListener('click',e=>{if(!o.blur)return;const m=e.target.closest?.('main .group.relative');if(m&&!m.classList.contains('cjx-show')){e.stopPropagation();m.classList.add('cjx-show');setTimeout(()=>m.classList.remove('cjx-show'),4000)}},true);
-setInterval(()=>{const chat=!!document.querySelector('main textarea');b.hidden=!chat;if(!chat)p.hidden=true;if(chat&&o.snow&&!document.hidden){const f=document.createElement('span');f.className='cjx-flake';f.textContent='❄';f.style.left=Math.random()*100+'vw';document.body.append(f);setTimeout(()=>f.remove(),7000)}},600);
-apply()})();
+(()=>{const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(calm)return;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button,[role=button],a[href],summary,label');if(!b||b.disabled)return;
+b.animate([{scale:1},{scale:.86},{scale:1.08},{scale:1}],{duration:340,easing:'ease-out'});
+const r=document.createElement('span');r.className='cj-ripple';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.append(r);
+r.animate([{scale:.2,opacity:1},{scale:1.8,opacity:0}],{duration:450,easing:'ease-out'}).onfinish=()=>r.remove()},true);
+let last='';
+new MutationObserver(()=>{const t=document.querySelector('main textarea'),m=t&&t.offsetParent&&t.closest('main');
+const key=m?(m.querySelector('header')?.querySelector('h1,h2,h3,p,span.truncate,.truncate')?.textContent||'chat'):'';
+if(key===last)return;last=key;if(!key)return;
+m.animate([{opacity:0,translate:'40px 0',scale:.96},{opacity:1,translate:'0 0',scale:1}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})
+}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','style']})})();
 </script>
-
-  </body>
+</body>
 </html>
