@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta name="app-version" content="1798440000000">
+    <meta name="app-version" content="1798450000000">
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -122,6 +122,7 @@ el.innerHTML=`<style>
 /* shop */
 .bp nav{display:flex;gap:6px;margin-bottom:10px}.bp nav button{flex:1;height:40px;border-radius:14px;background:#ffffff1f;font-weight:700}.bp nav button.on{background:#fff;color:#a3122a}
 .bp .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:4px}.bp .grid .t{height:112px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}.bp .grid .t:disabled{filter:brightness(.6)}.bp .grid .wide{grid-column:1/-1}.bp .sc{width:40px;height:14px;border-radius:7px;border:2px solid #fff;margin-bottom:6px}.bp .list>.buy{margin-top:14px}
+.bp nav button{font-size:13px}.bp .goal{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:10px 12px;border-radius:16px;border:2px solid #f6cf6b66!important;background:#0c5434;text-align:left}.bp .goal>span{font-size:28px}.bp .goal>div{flex:1}.bp .goal .bar{height:10px}.bp .goal.ready{border-color:#fff!important;box-shadow:0 0 14px #ffe680}
 @keyframes bpsnow{to{translate:0 200px}}@keyframes bpblink{to{opacity:.35}}@keyframes bpglow{to{box-shadow:inset 0 7px 0 #fff,0 0 22px #ffe680}}
 @keyframes cjf{from{opacity:0}}@keyframes cju{from{translate:0 100%}}@keyframes cjr{from{opacity:0;translate:0 24px}}
 @keyframes cjs{20%,60%{translate:-9px 0}40%,80%{translate:9px 0}}
@@ -159,19 +160,22 @@ let tab='pass',login=read('login',{m:month,n:0,last:''});if(login.m!==month)logi
 const DAYS=[['c',60],['k',8],['c',90],['k',16],['c',120],['k',24],['c',300]],canLogin=()=>login.last!==new Date().toDateString();
 const SHOP=[['bell','🔔','Jingle bell hat',250,'hat','🔔'],['snowman','⛄','Snowman hat',350,'hat','⛄'],['cookie','🍪','Cookie hat',300,'hat','🍪'],['star','🌟','Bright star',500,'hat','🌟'],['mint','🧣','Mint scarf',200,'scarf','#63e6b0'],['white','🧣','Snow scarf',200,'scarf','#cfe8ff'],['x2','🍬','Double candy ×30',150,'x2'],['mag','🧲','Magnet 30s',80,'mag'],['lvl','⬆️','+1 pass level',220,'lvl']];
 const give=([t,v])=>{if(t==='c')coins+=v;else bp.c+=v};
+const GOALS=[['🥕','Catch 100',()=>total,100,100],['🥕','Catch 1000',()=>total,1000,500],['🏆','Score 150 in one run',()=>best,150,250],['🎄','Light 1 tree',()=>trees,1,150],['🎄','Light 5 trees',()=>trees,5,600],['🍬','Pass level 10',level,10,200],['👑','Pass level 30',level,30,800],['📅','Claim 7 daily gifts',()=>login.n,7,300]],claimed=read('goals',{});
+const goalsView=()=>`<div class="list">${GOALS.map(([ic,t,f,max,pay],i)=>{const v=Math.min(f(),max);return`<button class="goal${v>=max&&!claimed[i]?' ready':''}" data-k="g:${i}" ${v<max||claimed[i]?'disabled':''}><span>${ic}</span><div>${t}<div class="bar"><i style="width:${v/max*100}%"></i></div></div><b>${claimed[i]?'✓':'🪙 '+pay}</b></button>`}).join('')}</div>`;
 const passView=l=>{let rows='';for(let i=1;i<=MAX;i++)rows+=`<div class="r">${tile(0,i)}<span class="lv${i<=l?' on':''}">${i}</span>${tile(1,i)}</div>`;
 return`<button class="buy" data-k="buy" ${bp.prem||coins<PRICE?'disabled':''}>${bp.prem?'👑 Premium unlocked':`👑 Unlock Premium · 🪙 ${PRICE}`}</button><div class="r"><p style="text-align:center">Free</p><span></span><p style="text-align:center">Premium</p></div><div class="list">${rows}</div>`};
 const shopView=()=>`<div class="list"><div class="grid">${SHOP.map(([id,icon,name,price,type,v],i)=>{const own=v&&look['own_'+id],worn=own&&look[type]===v,full=type==='lvl'&&level()>=MAX;
 return`<button class="t${v?' p':''}" data-k="s:${i}" ${!own&&(coins<price||full)?'disabled':''}>${type==='scarf'?`<span class="sc" style="background:${v}"></span>`:icon}<small>${name}</small><small>${worn?'Wearing ✓':own?'Tap to wear':'🪙 '+price}</small></button>`}).join('')}</div></div>`;
 const dailyView=()=>{const can=canLogin(),cur=(can?login.n:login.n-1)%7;return`<div class="list"><div class="grid">${DAYS.map(([t,v],i)=>`<div class="t${i===6?' p wide':''}${i<cur||i===cur&&!can?'':i===cur?' ready':' lock'}">${t==='c'?'🪙':'🍬'}<small>Day ${i+1} · ${v}</small><small>${i<cur||i===cur&&!can?'Claimed ✓':i===cur?'Today':'Soon'}</small></div>`).join('')}</div><button class="buy" data-k="d" ${can?'':'disabled'}>${can?'🎁 Claim today’s gift':'Come back tomorrow'}</button></div>`};
 const draw=()=>{const l=level(),have=l<MAX?bp.c%NEED:NEED,left=new Date(now.getFullYear(),now.getMonth()+(now.getMonth()===11?2:1),1)-Date.now(),y=q('bp').querySelector('.list')?.scrollTop;
-q('bp').innerHTML=`<div class="lights">${'<i></i>'.repeat(13)}</div><header><b>${xmas?'Christmas':now.toLocaleString('en',{month:'long'})} ${tab==='pass'?'Pass':tab==='shop'?'Shop':'Gifts'}</b><button data-k="x" aria-label="Close">×</button></header><div class="hero"><span>🎅</span><div><p>⏳ ${Math.ceil(left/864e5)} days left · 🪙 ${coins}</p><div class="bar"><i style="width:${have/NEED*100}%"></i></div><p>Level ${l}/${MAX} · ${l<MAX?`🍬 ${have}/${NEED}`:'Complete!'}${bp.x2?` · ×2 (${bp.x2})`:''}</p></div><span>🎁</span></div><nav>${[['pass','🎄 Pass'],['shop','🛍️ Shop'],['daily','📅 Daily'+(canLogin()?' •':'')]].map(([k,t])=>`<button data-k="tab:${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</nav>${tab==='pass'?passView(l):tab==='shop'?shopView():dailyView()}`;
+q('bp').innerHTML=`<div class="lights">${'<i></i>'.repeat(13)}</div><header><b>${xmas?'Christmas':now.toLocaleString('en',{month:'long'})} ${tab==='pass'?'Pass':tab==='shop'?'Shop':tab==='goals'?'Goals':'Gifts'}</b><button data-k="x" aria-label="Close">×</button></header><div class="hero"><span>🎅</span><div><p>⏳ ${Math.ceil(left/864e5)} days left · 🪙 ${coins}</p><div class="bar"><i style="width:${have/NEED*100}%"></i></div><p>Level ${l}/${MAX} · ${l<MAX?`🍬 ${have}/${NEED}`:'Complete!'}${bp.x2?` · ×2 (${bp.x2})`:''}</p></div><span>🎁</span></div><nav>${[['pass','🎄 Pass'],['shop','🛍️ Shop'],['daily','📅 Daily'+(canLogin()?' •':'')],['goals','🏅 Goals']].map(([k,t])=>`<button data-k="tab:${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</nav>${tab==='pass'?passView(l):tab==='shop'?shopView():tab==='goals'?goalsView():dailyView()}`;
 q('bp').querySelector('.list').scrollTop=y??(tab==='pass'?Math.max(0,l-2)*98:0);badge()};
 q('pb').onclick=()=>{q('h').style.opacity=0;tab=canLogin()?'daily':'pass';q('bp').innerHTML='';draw();q('bp').hidden=false};
 q('bp').onclick=e=>{const el2=e.target.closest('[data-k]'),k=el2?.dataset.k;if(!k||el2.disabled)return;if(k==='x'){q('bp').hidden=true;return}
 const[h,j]=k.split(':');
 if(h==='tab'){tab=j;q('bp').innerHTML='';return draw()}
-if(k==='buy'){if(!bp.prem&&coins>=PRICE){coins-=PRICE;bp.prem=true}}
+if(h==='g'){const G=GOALS[j];if(claimed[j]||G[2]()<G[3])return;claimed[j]=1;coins+=G[4];write('goals',claimed);beep(880)}
+else if(k==='buy'){if(!bp.prem&&coins>=PRICE){coins-=PRICE;bp.prem=true}}
 else if(k==='d'){if(!canLogin())return;give(DAYS[login.n%7]);login.n++;login.last=new Date().toDateString();write('login',login);beep(880)}
 else if(h==='s'){const[id,,,price,type,v]=SHOP[j];
 if(v&&look['own_'+id])look[type]=look[type]===v?'':v;else{if(coins<price||type==='lvl'&&level()>=MAX)return;coins-=price;beep(660);
@@ -184,8 +188,8 @@ const day=new Date().toDateString();let total=load('total',0),daily=0,magnet=0,n
 try{if(localStorage.getItem('cj.day')===day)daily=load('daily',0);localStorage.setItem('cj.day',day)}catch{}
 const HATS=[[300,'👑'],[150,'🎩'],[50,'🎀']];
 const hud=()=>{q('s').textContent=`🥕 ${n}   🏆 ${best}   🎄 ${deco}/20`;const h=HATS.findLast(a=>total<a[0]);q('mi').textContent=(daily<30?`🎯 Today ${daily}/30`:'✅ Daily mission done')+(h?`  ·  ${h[1]} at ${h[0]}`:'')};
-const drop=y=>{const r=Math.random(),k=r<.07?'gold':r<.19?'gift':r<.24?'flake':r<.33?'coal':r<.65?'candy':'carrot';return{x:.1+Math.random()*.8,y,k,gold:k==='gold',ph:Math.random()*7}};
-let deco=load('deco',0),trees=load('trees',0),freeze=0;
+const drop=y=>{const r=Math.random(),k=r<.02?'shield':r<.07?'gold':r<.19?'gift':r<.24?'flake':r<.33?'coal':r<.65?'candy':'carrot';return{x:.1+Math.random()*.8,y,k,gold:k==='gold',ph:Math.random()*7}};
+let deco=load('deco',0),trees=load('trees',0),freeze=0,fever=0,shield=false;
 const snow=Array.from({length:110},(_,i)=>[(i*.618)%1,(i*.7548)%1,1+(i%4)*.7]);
 const jingle=()=>[659,659,659,0,659,659,659,0,659,784,523,587,659].forEach((z,i)=>z&&setTimeout(()=>beep(z,1),i*170));
 let items=[drop(-.05),drop(-.4),drop(-.75)];
@@ -213,7 +217,8 @@ const BULB=['#ff4d5e','#ffd43b','#4dd4ff','#7dff8a','#ff8ae2'];
 const pine=(X,Y,s,lit)=>{c.fillStyle='#6b4630';c.fillRect(X-5*s,Y-12*s,10*s,14*s);for(let i=0;i<3;i++){const y=Y-12*s-i*26*s,w=(42-i*9)*s;c.fillStyle=['#14624a','#1a7555','#218a62'][i];c.beginPath();c.moveTo(X-w,y);c.lineTo(X,y-42*s);c.lineTo(X+w,y);c.fill();O(X-w*.45,y-3*s,w*.4,3.5*s,'#fffc')}
 for(let i=0;i<lit;i++){const h=(i+.5)/20,y=Y-18*s-h*70*s,w=34*s*(1-h),px=X+Math.sin(i*2.4)*w,col=BULB[i%5];c.globalAlpha=.35+.25*Math.sin(T/220+i);O(px,y,7*s,7*s,col);c.globalAlpha=1;O(px,y,3*s,3*s,col)}};
 const item=it=>{const X=it.x*W,Y=it.y*H,w=Math.sin(T/300+it.ph)*.25;if(it.k==='carrot'||it.gold)return carrot(X,Y,it.gold,w);c.save();c.translate(X,Y);c.rotate(w);
-if(it.k==='candy'){c.shadowColor='#ff7ac0';c.shadowBlur=18;c.lineCap='round';const cane=()=>{c.beginPath();c.moveTo(7,24);c.lineTo(7,-8);c.arc(-3,-8,10,0,3.14,true);c.stroke()};c.lineWidth=10;c.strokeStyle='#fff';cane();c.shadowBlur=0;c.strokeStyle='#e8294a';c.setLineDash([7,7]);cane()}
+if(it.k==='shield'){c.font='34px system-ui';c.textAlign='center';c.fillText('🛡️',0,10)}
+else if(it.k==='candy'){c.shadowColor='#ff7ac0';c.shadowBlur=18;c.lineCap='round';const cane=()=>{c.beginPath();c.moveTo(7,24);c.lineTo(7,-8);c.arc(-3,-8,10,0,3.14,true);c.stroke()};c.lineWidth=10;c.strokeStyle='#fff';cane();c.shadowBlur=0;c.strokeStyle='#e8294a';c.setLineDash([7,7]);cane()}
 else if(it.k==='gift'){c.shadowColor='#ff4d5e';c.shadowBlur=18;c.fillStyle='#e23645';c.fillRect(-18,-12,36,30);c.shadowBlur=0;c.fillStyle='#ff5a67';c.fillRect(-21,-17,42,9);c.fillStyle='#ffd43b';c.fillRect(-4,-17,8,35);O(-8,-22,9,5,'#ffd43b',.5);O(8,-22,9,5,'#ffd43b',-.5)}
 else if(it.k==='flake'){c.rotate(T/500);c.strokeStyle='#d8f6ff';c.lineWidth=3.5;c.lineCap='round';c.shadowColor='#6fdcff';c.shadowBlur=20;for(let i=0;i<6;i++){c.rotate(1.047);c.beginPath();c.moveTo(0,0);c.lineTo(0,-20);c.moveTo(-6,-18);c.lineTo(0,-12);c.lineTo(6,-18);c.stroke()}}
 else{O(0,0,17,15,'#26232b');O(-6,-5,7,6,'#47424f');O(6,4,3,3,'#ff6b2c')}c.restore()};
@@ -238,9 +243,10 @@ for(let i=0;i<9;i++){const X=(i*.29*W+Math.sin(T/900+i*2)*30+W)%W,Y=H*.62+Math.s
 const by=ground-44;
 if(run){const was=x;x+=(tx-x)*Math.min(1,dt*.018);sq=Math.max(0,sq-dt*.004);
 if(Math.abs(x-was)>.006&&Math.random()<.5)parts.push({x:was*W,y:ground+3,vx:(was-x)*3,vy:-.03,l:.6,r:5,col:'#fff9'});
-magnet=Math.max(0,magnet-dt);freeze=Math.max(0,freeze-dt);for(const it of items){if(magnet&&it.k!=='coal'&&it.y>.35)it.x+=(x-it.x)*Math.min(1,dt*.006);it.y+=dt*(fast?.00055:.00033)*(1+Math.min(n,60)/150)*(freeze?.45:1);const X=it.x*W,Y=it.y*H;
-if(Y>by-52&&Y<by+10&&Math.abs(X-x*W)<48){if(it.k==='coal'){n=Math.max(0,n-3);combo=0;sq=1;banner={l:1.4,txt:'Coal! −3 🪨'};beep(160);navigator.vibrate?.(80);hud();Object.assign(it,drop(-.08));continue}
-const v=it.gold?5:it.k==='gift'?3:1,old=n;n+=v;total+=v;save('total',total);if(daily<30&&daily+v>=30)banner={l:1.8,txt:'Mission done! ⭐'};daily+=v;save('daily',daily);if(n>=next){next=n+25;magnet=7000;banner={l:1.6,txt:'Magnet! 🧲'}}combo++;sq=1;let msg;
+magnet=Math.max(0,magnet-dt);freeze=Math.max(0,freeze-dt);fever=Math.max(0,fever-dt);for(const it of items){if(magnet&&it.k!=='coal'&&it.y>.35)it.x+=(x-it.x)*Math.min(1,dt*.006);it.y+=dt*(fast?.00055:.00033)*(1+Math.min(n,60)/150)*(freeze?.45:1);const X=it.x*W,Y=it.y*H;
+if(Y>by-52&&Y<by+10&&Math.abs(X-x*W)<48){if(it.k==='coal'&&shield){shield=false;banner={l:1.4,txt:'Blocked! 🛡️'};beep(500);Object.assign(it,drop(-.08));continue}
+if(it.k==='coal'){fever=0;n=Math.max(0,n-3);combo=0;sq=1;banner={l:1.4,txt:'Coal! −3 🪨'};beep(160);navigator.vibrate?.(80);hud();Object.assign(it,drop(-.08));continue}
+const v=(it.gold?5:it.k==='gift'?3:1)*(fever?2:1),old=n;n+=v;total+=v;save('total',total);if(daily<30&&daily+v>=30)banner={l:1.8,txt:'Mission done! ⭐'};daily+=v;save('daily',daily);if(n>=next){next=n+25;magnet=7000;banner={l:1.6,txt:'Magnet! 🧲'}}combo++;sq=1;let msg;if(combo%10===0){fever=8000;msg='FEVER ×2 🔥'}if(it.k==='shield'){shield=true;msg='Shield on 🛡️'}
 if(it.k==='candy'){const l=level();bp.c+=bp.x2?(bp.x2--,2):1;write('pass',bp);if(level()>l){msg=`Pass level ${level()}! 🍬`;badge()}}
 if(it.k==='flake'){freeze=6000;msg='Freeze! ❄️'}
 if(it.k==='gift'){deco++;if(deco>=20){deco=0;trees++;save('trees',trees);msg=`Merry Christmas! 🎄 ×${trees}`;jingle();for(let k=0;k<120;k++)parts.push({x:W*(.2+(k%3)*.3),y:H*(.22+(k%2)*.12),vx:Math.cos(k*.7)*(.05+k%5*.05),vy:Math.sin(k*.7)*(.05+k%5*.05),l:1.6,r:4,col:BULB[k%5]})}save('deco',deco)}if(n>best){best=n;save('best',best)}hud();beep(it.gold?880:520+Math.min(combo,12)*30);navigator.vibrate?.(it.gold?30:12);
@@ -258,6 +264,8 @@ parts=parts.filter(p=>p.l>0);for(const p of parts){if(run){p.x+=p.vx*dt;p.y+=p.v
 if(p.txt){c.font='800 26px system-ui';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#7a3b00';c.strokeText(p.txt,p.x,p.y);c.fillStyle='#fff';c.fillText(p.txt,p.x,p.y)}
 else if(p.ring){c.strokeStyle=p.ring;c.lineWidth=4*p.l;c.beginPath();c.arc(p.x,p.y,18+(1-p.l)*55,0,7);c.stroke()}else O(p.x,p.y,p.r,p.r,p.col);c.globalAlpha=1}
 for(const[a,b,r]of snow){const Y=(b*H+T*r*.018)%H,X=(a*W+Math.sin(T/900+b*20)*18+W)%W;O(X,Y,r,r,'#ffffffcc')}
+if(shield){c.strokeStyle='#8fe8ff';c.lineWidth=3;c.beginPath();c.arc(x*W,ground-38,58,0,7);c.stroke()}
+if(fever){c.fillStyle=`rgba(255,140,30,${.12+.06*Math.sin(T/90)})`;c.fillRect(0,0,W,H)}
 if(freeze){c.fillStyle='#8fe3ff22';c.fillRect(0,0,W,H)}
 c.strokeStyle='#1d3b2f';c.lineWidth=2;c.beginPath();const ly=X=>env+Math.abs(Math.sin(X/70))*16,env=108;for(let X=0;X<=W+10;X+=10)c.lineTo(X,ly(X));c.stroke();
 for(let i=0,X=14;X<W;i++,X+=30){const col=BULB[i%5],on=(i+(T/450|0))%3;c.globalAlpha=on?.35:0;O(X,ly(X)+8,11,11,col);c.globalAlpha=1;O(X,ly(X)+7,4,6.5,col)}
@@ -464,5 +472,38 @@ main .bg-bubble-out{background:linear-gradient(145deg,#4aa8ffe8,#6a5cffe8 60%,#c
 main .tail{display:none}main .group.relative{border-radius:24px!important}main .group.relative[class*="br-none"]{border-bottom-right-radius:8px!important}main .group.relative[class*="bl-none"]{border-bottom-left-radius:8px!important}
 </style>
 <div id="root"></div>
+<style>
+#cjx-b{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:25;width:48px;height:48px;border-radius:50%;border:1px solid #fff8;font-size:22px;background:linear-gradient(145deg,#6a5cffdd,#ff6fa8dd);box-shadow:0 8px 24px #5b4bff55}
+body:has(textarea:focus) #cjx-b,#cjx-b[hidden],#cjx[hidden]{display:none}
+#cjx{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;background:#0006;color:var(--color-ink,#111)}
+#cjx>div{width:100%;max-width:460px;margin:auto auto 0;max-height:80dvh;overflow:auto;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 18px);border-radius:30px 30px 0 0;background:color-mix(in srgb,var(--color-panel,#fff) 80%,transparent);-webkit-backdrop-filter:blur(30px) saturate(2);backdrop-filter:blur(30px) saturate(2)}
+#cjx h3{margin:12px 0 8px;font-weight:700}#cjx .g{display:flex;flex-wrap:wrap;gap:8px}#cjx button{min-height:44px;padding:8px 14px;border-radius:14px;background:#7878801f}#cjx button[aria-pressed=true]{background:#6a5cff;color:#fff}
+body[data-th=xmas] main{background:radial-gradient(circle,#fff 2px,transparent 3px) 0 0/61px 83px,linear-gradient(170deg,#ffc9cf,#fff4e0 45%,#bfe8cf)!important}
+body[data-th=sakura] main{background:linear-gradient(170deg,#ffd6e8,#fff5fa,#ffcfdc)!important}
+body[data-th=ocean] main{background:linear-gradient(170deg,#bfe9ff,#eefcff,#b7f0e0)!important}
+body[data-th=night]{--color-panel:#141430;--color-ink:#f4f4ff;--color-surface:#262648;--color-muted:#aeb0d4;--color-line:#ffffff26}
+body[data-th=night] main{color:#f4f4ff;background:radial-gradient(circle,#fff9 1px,transparent 2px) 0 0/47px 61px,linear-gradient(170deg,#0b0b2a,#2a1a55,#0d2b45)!important}
+body.cjx-blur main .group.relative:not(.cjx-show){filter:blur(8px)}
+body.cjx-big main .group.relative{font-size:20px}
+.cjx-flake{position:fixed;top:-20px;z-index:20;pointer-events:none;color:#8fd0ff;animation:cjxf 7s linear forwards}@keyframes cjxf{to{translate:30px 105dvh;rotate:360deg}}
+</style>
+<script>
+(()=>{const get=()=>{try{return JSON.parse(localStorage.getItem('cjx'))||{}}catch{return{}}};const o=get();
+const save=()=>{try{localStorage.setItem('cjx',JSON.stringify(o))}catch{}};
+const apply=()=>{document.body.dataset.th=o.th||'';document.body.classList.toggle('cjx-blur',!!o.blur);document.body.classList.toggle('cjx-big',!!o.big)};
+const b=document.createElement('button'),p=document.createElement('div');b.id='cjx-b';b.textContent='✨';b.setAttribute('aria-label','Chat extras');p.id='cjx';p.hidden=b.hidden=true;document.body.append(b,p);
+const QUICK=['❤️','😂','I miss you 🥺','Good morning ☀️','Good night 🌙','On my way 🚶','Call me? 📞','Merry Christmas 🎄'];
+const btn=(k,t,on)=>`<button type="button" data-x="${k}" aria-pressed="${!!on}">${t}</button>`;
+const draw=()=>p.innerHTML=`<div><h3>Theme</h3><div class="g">${[['','Aurora'],['xmas','Christmas 🎄'],['night','Night 🌙'],['sakura','Sakura 🌸'],['ocean','Ocean 🌊']].map(([k,t])=>btn('th:'+k,t,(o.th||'')===k)).join('')}</div><h3>Quick replies</h3><div class="g">${QUICK.map((t,i)=>btn('q:'+i,t)).join('')}</div><h3>Privacy and comfort</h3><div class="g">${btn('blur','🙈 Blur messages',o.blur)}${btn('big','🔠 Bigger text',o.big)}${btn('snow','❄️ Snow',o.snow)}${btn('hide','🐰 Back to game now')}</div></div>`;
+b.onclick=()=>{draw();p.hidden=false};
+p.onclick=e=>{if(e.target===p){p.hidden=true;return}const k=e.target.closest('[data-x]')?.dataset.x;if(!k)return;const[a,v]=k.split(':');
+if(a==='hide')return location.reload();
+if(a==='q'){const t=document.querySelector('main textarea');if(t){Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(t,t.value+QUICK[v]);t.dispatchEvent(new Event('input',{bubbles:true}))}p.hidden=true;return}
+if(a==='th')o.th=v;else o[a]=!o[a];save();apply();draw()};
+document.addEventListener('click',e=>{if(!o.blur)return;const m=e.target.closest?.('main .group.relative');if(m&&!m.classList.contains('cjx-show')){e.stopPropagation();m.classList.add('cjx-show');setTimeout(()=>m.classList.remove('cjx-show'),4000)}},true);
+setInterval(()=>{const chat=!!document.querySelector('main textarea');b.hidden=!chat;if(!chat)p.hidden=true;if(chat&&o.snow&&!document.hidden){const f=document.createElement('span');f.className='cjx-flake';f.textContent='❄';f.style.left=Math.random()*100+'vw';document.body.append(f);setTimeout(()=>f.remove(),7000)}},600);
+apply()})();
+</script>
+
   </body>
 </html>
